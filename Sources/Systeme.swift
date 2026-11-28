@@ -11,10 +11,12 @@ final class Surveillant {
 
     init(surChangement: @escaping @MainActor (NSPasteboard) -> Void) {
         self.surChangement = surChangement
-        minuteur = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+        let minuteur = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.verifier() }
         }
-        minuteur?.tolerance = 0.2
+        minuteur.tolerance = 0.2
+        RunLoop.main.add(minuteur, forMode: .common)  // continue pendant un menu ouvert ou une alerte modale
+        self.minuteur = minuteur
     }
 
     /// À appeler après une écriture de Magpie lui-même, pour ne pas la reprendre comme une nouvelle copie.
