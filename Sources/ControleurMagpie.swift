@@ -21,6 +21,7 @@ final class ControleurMagpie {
         self.reglages = reglages
         historique = stockage.charger()
         appliquerPurge()
+        stockage.nettoyerOrphelines(historique.elements)
     }
 
     /// Démarre la surveillance du presse-papiers général (pas pendant les tests).
@@ -78,14 +79,19 @@ final class ControleurMagpie {
 
     /// Remet l'élément dans le presse-papiers, en tête de l'historique, et le colle dans l'app active si autorisé.
     func choisir(_ element: Element, coller: Bool) {
+        var image: NSImage?
+        if case .image(let nom, _, _, _) = element.contenu {
+            // Image disparue du disque : on retire l'élément sans toucher au presse-papiers.
+            guard let lue = NSImage(contentsOf: stockage.urlImage(nom)) else { return supprimer(element) }
+            image = lue
+        }
         let pb = NSPasteboard.general
         pb.clearContents()
         switch element.contenu {
         case .texte(let t): pb.setString(t, forType: .string)
         case .lien(let u): pb.writeObjects([u as NSURL]); pb.setString(u.absoluteString, forType: .string)
         case .fichiers(let f): pb.writeObjects(f.map { $0 as NSURL })
-        case .image(let nom, _, _, _):
-            if let image = NSImage(contentsOf: stockage.urlImage(nom)) { pb.writeObjects([image]) }
+        case .image: if let image { pb.writeObjects([image]) }
         }
         surveillant?.ignorerChangementActuel()
         historique.ajouter(Element(id: element.id, date: .now, contenu: element.contenu, appSource: element.appSource))
@@ -102,6 +108,7 @@ final class ControleurMagpie {
 
     func vider() {
         stockage.nettoyer(historique.vider())
+        stockage.toutEffacer()
         enregistrer()
     }
 
