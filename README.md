@@ -13,8 +13,9 @@ rend en deux secondes.
 - **↩** ou clic recolle dans l'app d'où vous venez ; **⌥↩** copie seulement ; **⌘1 à ⌘9** pour les neuf premiers ;
   **⌘⌫** supprime un élément ; **échap** ferme.
 - Recopier un élément le fait remonter au lieu de le dupliquer.
-- Les copies marquées « mot de passe » (types [nspasteboard.org](http://nspasteboard.org)) et celles des gestionnaires
-  de mots de passe ne sont jamais enregistrées. Bouton pause dans le menu.
+- Les copies marquées « mot de passe » (types [nspasteboard.org](http://nspasteboard.org)) ne sont jamais enregistrées,
+  ni celles faites pendant qu'un gestionnaire de mots de passe connu est l'app au premier plan. Une extension de
+  navigateur qui ne marque pas ses copies n'est pas reconnue : mettez Magpie en pause (bouton dans le menu) au besoin.
 - Conservation réglable : 100 à 2 000 éléments, 1 à 90 jours ou sans limite (par défaut 500 éléments et 30 jours).
 - Ouverture à la connexion, activée au premier lancement (désactivable dans le menu).
 

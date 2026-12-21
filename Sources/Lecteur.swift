@@ -16,6 +16,7 @@ enum Lecteur {
     ]
     static let tailleMaxTexte = 1_000_000
     static let tailleMaxImage = 25_000_000
+    static let pixelsMaxImage = 40_000_000  // une image très compressée peut annoncer des dimensions énormes
 
     /// `nil` si le presse-papiers est vide, ignoré ou trop gros.
     static func lire(_ pb: NSPasteboard) -> Lecture? {
@@ -33,7 +34,7 @@ enum Lecteur {
             return .contenu(.texte(texte))
         }
         if let donnees = pb.data(forType: .png) ?? pb.data(forType: .tiff), donnees.count <= tailleMaxImage,
-           let rep = NSBitmapImageRep(data: donnees),
+           let rep = NSBitmapImageRep(data: donnees), rep.pixelsWide * rep.pixelsHigh <= pixelsMaxImage,
            let png = rep.representation(using: .png, properties: [:]) {
             let empreinte = SHA256.hash(data: png).map { String(format: "%02x", $0) }.joined()
             return .image(png: png, largeur: rep.pixelsWide, hauteur: rep.pixelsHigh, empreinte: empreinte)

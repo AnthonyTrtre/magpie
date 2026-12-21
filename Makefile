@@ -8,4 +8,6 @@ projet: ; xcodegen generate
 build: projet ; $(XB) -configuration Release build
 test: projet ; $(XB) test
 lancer: build ; open "$(APP)"
-installer: build ; ditto "$(APP)" "/Applications/Magpie.app" && open "/Applications/Magpie.app"
+installer: build
+	-osascript -e 'quit app "Magpie"'
+	rm -rf "/Applications/Magpie.app" && ditto "$(APP)" "/Applications/Magpie.app" && open "/Applications/Magpie.app"

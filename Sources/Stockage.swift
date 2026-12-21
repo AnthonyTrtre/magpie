@@ -21,13 +21,18 @@ struct Stockage: Sendable {
 
     func urlImage(_ nom: String) -> URL { dossierImages.appending(path: nom) }
 
+    /// Un nom d'image lu dans le JSON ne doit jamais sortir du dossier images.
+    static func nomSur(_ nom: String) -> Bool { !nom.isEmpty && !nom.contains("/") && !nom.hasPrefix(".") }
+
     func charger() -> Historique {
-        guard let donnees = try? Data(contentsOf: fichierHistorique) else { return Historique() }
+        guard FileManager.default.fileExists(atPath: fichierHistorique.path) else { return Historique() }
         do {
-            return try JSONDecoder().decode(Historique.self, from: donnees)
+            return try JSONDecoder().decode(Historique.self, from: Data(contentsOf: fichierHistorique))
         } catch {
-            Journal.app.error("Historique illisible, on repart de zéro : \(error.localizedDescription, privacy: .public)")
-            try? FileManager.default.moveItem(at: fichierHistorique, to: dossier.appending(path: "historique-illisible.json"))
+            // On met le fichier de côté (nom horodaté, jamais écrasé) avant que l'historique vide ne le remplace.
+            let date = Date.now.formatted(.iso8601).replacingOccurrences(of: ":", with: "-")
+            Journal.app.error("Historique illisible, mis de côté (\(date, privacy: .public)) : \(error.localizedDescription, privacy: .public)")
+            try? FileManager.default.moveItem(at: fichierHistorique, to: dossier.appending(path: "historique-illisible-\(date).json"))
             return Historique()
         }
     }
@@ -47,8 +52,24 @@ struct Stockage: Sendable {
 
     /// Efface les images des éléments retirés de l'historique.
     func nettoyer(_ elements: [Element]) {
-        for nom in elements.compactMap(\.fichierImage) {
+        for nom in elements.compactMap(\.fichierImage) where Self.nomSur(nom) {
             try? FileManager.default.removeItem(at: urlImage(nom))
+        }
+    }
+
+    /// Efface les images que plus aucun élément ne référence (historique mis de côté, écriture interrompue).
+    func nettoyerOrphelines(_ gardees: [Element]) {
+        let references = Set(gardees.compactMap(\.fichierImage))
+        for nom in (try? FileManager.default.contentsOfDirectory(atPath: dossierImages.path)) ?? [] where !references.contains(nom) {
+            try? FileManager.default.removeItem(at: urlImage(nom))
+        }
+    }
+
+    /// « Vider l'historique » : aussi les images et les historiques mis de côté.
+    func toutEffacer() {
+        try? FileManager.default.removeItem(at: dossierImages)
+        for nom in (try? FileManager.default.contentsOfDirectory(atPath: dossier.path)) ?? [] where nom.hasPrefix("historique-illisible") {
+            try? FileManager.default.removeItem(at: dossier.appending(path: nom))
         }
     }
 }

@@ -63,7 +63,8 @@ private struct VueListe: View {
     let terminer: (Element?, Bool) -> Void
     @FocusState private var focus: Bool
 
-    private var resultats: [Element] { controleur.historique.rechercher(etat.recherche) }
+    /// Une seule liste, bornée à ce qui s'affiche : flèches, Entrée, ⌘1–9 et ⌘⌫ ne visent jamais une ligne invisible.
+    private var resultats: [Element] { Array(controleur.historique.rechercher(etat.recherche).prefix(200)) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -80,7 +81,7 @@ private struct VueListe: View {
                     .frame(maxHeight: .infinity)
             } else {
                 ScrollViewReader { defilement in
-                    List(Array(resultats.prefix(200).enumerated()), id: \.element.id) { rang, element in
+                    List(Array(resultats.enumerated()), id: \.element.id) { rang, element in
                         Ligne(element: element, rang: rang, choisie: rang == etat.selection, stockage: controleur.stockage)
                             .id(rang)
                             .contentShape(Rectangle())
@@ -113,6 +114,7 @@ private struct VueListe: View {
         .onKeyPress(.delete, phases: .down) { touche in
             guard touche.modifiers.contains(.command), let e = resultats[safe: etat.selection] else { return .ignored }
             controleur.supprimer(e)
+            etat.selection = min(etat.selection, max(resultats.count - 1, 0))
             return .handled
         }
     }
