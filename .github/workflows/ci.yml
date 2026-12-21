@@ -1,0 +1,38 @@
+# Compilation et tests de Magpie à chaque PR et à chaque push sur main.
+# Aucune signature ni publication ici : l'app est signée « ad hoc » (Config/Base.xcconfig).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      # actions/checkout v7.0.1, épinglé par commit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Versions
+        run: |
+          sw_vers
+          xcodebuild -version
+
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+
+      - name: Tests
+        run: make test
+
+      - name: Compilation Release
+        run: make build
