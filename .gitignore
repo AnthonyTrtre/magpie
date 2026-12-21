@@ -4,3 +4,4 @@ xcuserdata/
 .build/
 Config/Signing.local.xcconfig
 *.profraw
+Config/Publication.local.sh

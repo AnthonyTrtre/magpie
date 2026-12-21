@@ -27,7 +27,7 @@ targets:
     entitlements:
       path: Magpie.entitlements
       properties:
-        com.apple.security.cs.disable-library-validation: true   # signature Utahpik sans certificat Apple : sinon macOS refuse de charger Sparkle
+        com.apple.security.cs.disable-library-validation: true   # signature de publication sans certificat Apple : sinon macOS refuse de charger Sparkle
     info:
       path: Info.plist
       properties:
